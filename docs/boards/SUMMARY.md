@@ -21,3 +21,8 @@
     * [Feather Bluefruit NRF52840](/boards/adafruit-feather-nrf52840-express)
     * [ItsyBitsy nrf52840 Express](/boards/adafruit-itsybitsy-nrf52840-express)
     * [Circuit Playground Bluefruit](/boards/adafruit-circuit-playground-bluefruit)
+* [SparkFun](/boards/sparkfun)
+    * [RedBoard Turbo](/boards/sparkfun-redboard-turbo)
+    * [LumiDrive](/boards/sparkfun-lumidrive)
+    * [SAMD21 Dev Breakout](/boards/sparkfun-samd21-dev-breakout)
+    * [SAMD21 Mini Breakout](/boards/sparkfun-samd21-mini-breakout)

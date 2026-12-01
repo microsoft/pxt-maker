@@ -28,6 +28,12 @@ This editor supports maker boards from Christmas Trees, Seeed Studio, Raspberry 
 * url: /boards/adafruit
 * imageUrl: /static/libs/adafruit-circuit-playground-express.jpg
 
+---
+
+* name: SparkFun
+* url: /boards/sparkfun
+* imageUrl: /static/libs/sparkfun-samd21-dev-breakout.jpg
+
 ### ~
 
 
@@ -36,4 +42,5 @@ This editor supports maker boards from Christmas Trees, Seeed Studio, Raspberry 
 [Christmas Trees](/boards/christmas-trees),
 [Seeed Studio](/boards/seeed-studio),
 [Raspberry](/boards/raspberry),
-[Adafruit](/boards/adafruit)
+[Adafruit](/boards/adafruit),
+[SparkFun](/boards/sparkfun)
