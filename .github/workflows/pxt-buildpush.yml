@@ -81,7 +81,7 @@ jobs:
       - name: pxt ci (local build, checkdocs, block tests)
         working-directory: pxt-maker
         run: |
-          node ../pxt/built/pxt.js buildtarget --rebundle
+          node ../pxt/built/pxt.js staticpkg --quick --output built/packaged --no-appcache
           node ../pxt/built/pxt.js checkdocs
           node ../pxt/built/pxt.js testblocks
         env:
