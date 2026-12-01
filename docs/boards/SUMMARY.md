@@ -29,6 +29,7 @@
     * [Robotics Masters Robo HAT MM1 M4](/boards/robotics-masters-robohatmm1-m4)
     * [Espressif ESP32 DevKit-C](/boards/espressif-esp32-devkit-c)
     * [Seeed Studio XIAO ESP32-C6](/boards/seeed-xiao-esp32c6)
+    * [Seeed Studio XIAO RP2040](/boards/seeed-xiao-rp2040)
     * [Christmas Tree ESP32-C6](/boards/xmas-tree-pro)
     * [Raspberry Pi Pico RP2040](/boards/rpi-pico)
     * [Raspberry Pi Pico 2 (RP2350)](/boards/rpi-pico2)

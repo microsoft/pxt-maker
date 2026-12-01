@@ -1,0 +1,11 @@
+{
+    "name": "xiao-rp2040-blink-e2e",
+    "dependencies": {
+        "seeed-xiao-rp2040": "file:../../libs/seeed-xiao-rp2040"
+    },
+    "description": "Minimal Seeed Studio XIAO RP2040 Blink blocks example",
+    "files": [
+        "main.blocks",
+        "main.ts"
+    ]
+}

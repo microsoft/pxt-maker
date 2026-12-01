@@ -56,7 +56,8 @@ function loadPackageFiles(pkgDir, prefix, commonLibsDir = DEFAULT_COMMON_LIBS, v
     }
 
     const makerLibsDir = path.resolve(commonLibsDir, "../../pxt-maker/libs");
-    for (const [dep, depSpec] of Object.entries(cfg.dependencies)) {
+    const allDeps = Object.assign({}, cfg.dependencies, cfg.cppDependencies);
+    for (const [dep, depSpec] of Object.entries(allDeps)) {
         if (typeof depSpec !== "string" || !depSpec.startsWith("file:")) continue;
         const rel = depSpec.slice(5);
         let depDir = path.resolve(abs, rel);

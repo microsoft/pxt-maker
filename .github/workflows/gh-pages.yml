@@ -88,6 +88,7 @@ jobs:
           (cd libs/seeed-xiao-esp32c6 && node ../../../pxt/built/pxt.js build --localbuild --hwvariant esp32c6)
           (cd libs/xmas-tree-pro && node ../../../pxt/built/pxt.js build --localbuild --hwvariant esp32c6)
           (cd tests/e2e-xiao-esp32c6-neopixel && node ../../../pxt/built/pxt.js build --localbuild --hwvariant esp32c6)
+          (cd libs/seeed-xiao-rp2040 && PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant rp2040)
           (cd libs/rpi-pico2 && PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant rp2350)
           (cd libs/rpi-pico2-w && PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant rp2350)
 

@@ -87,3 +87,5 @@ jobs:
         run: |
           node tests/e2e-pico2.js
           node tests/pico2-verify.js
+          node tests/xiao-rp2040-verify.js
+          node tests/e2e-xiao-rp2040-blink.js

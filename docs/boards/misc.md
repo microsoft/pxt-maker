@@ -11,6 +11,13 @@
 
 ---
 
+* name: Seeed Studio XIAO RP2040
+* url: /boards/seeed-xiao-rp2040
+* cardType: template
+* imageUrl: /static/libs/seeed-xiao-rp2040.svg
+
+---
+
 * name: Christmas Tree ESP32-C6
 * url: /boards/xmas-tree-pro
 * cardType: template
