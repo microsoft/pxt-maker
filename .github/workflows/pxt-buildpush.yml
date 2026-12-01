@@ -78,10 +78,12 @@ jobs:
           ln -sfn ../../pxt ../pxt-common-packages/node_modules/pxt-core
           ln -sfn ../../pxt/node_modules/typescript ../pxt-common-packages/node_modules/typescript
 
-      - name: pxt ci (without publish capability)
+      - name: pxt ci (local build, checkdocs, block tests)
         working-directory: pxt-maker
         run: |
-          node ../pxt/built/pxt.js ci
+          node ../pxt/built/pxt.js buildtarget --rebundle
+          node ../pxt/built/pxt.js checkdocs
+          node ../pxt/built/pxt.js testblocks
         env:
           DISPLAY: :99.0
           CI: true
