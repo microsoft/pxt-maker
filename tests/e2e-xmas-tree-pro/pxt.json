@@ -1,0 +1,9 @@
+{
+    "name": "e2e-xmas-tree-pro",
+    "dependencies": {
+        "xmas-tree-pro": "file:../../libs/xmas-tree-pro"
+    },
+    "files": [
+        "main.ts"
+    ]
+}

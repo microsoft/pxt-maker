@@ -1,0 +1,43 @@
+{
+    "name": "xmas-tree-pro",
+    "description": "Support for xmas-tree Pro (ESP32-C6 baseboard)",
+    "files": [
+        "README.md",
+        "device.d.ts",
+        "config.ts",
+        "board.json",
+        "board.svg"
+    ],
+    "core": true,
+    "compileServiceVariant": "esp32c6",
+    "dependencies": {
+        "core---esp32c6": "file:../core---esp32c6",
+        "buttons": "file:../buttons",
+        "serial---esp32": "file:../serial---esp32",
+        "settings---esp32": "file:../settings---esp32",
+        "wifi---esp32": "file:../wifi---esp32",
+        "bluetooth---esp32": "file:../bluetooth---esp32",
+        "thread---esp32c6": "file:../thread---esp32c6",
+        "zigbee---esp32c6": "file:../zigbee---esp32c6",
+        "mqtt": "file:../mqtt",
+        "christmas-tree": "file:../christmas-tree",
+        "radio": "file:../radio",
+        "radio-broadcast": "file:../radio-broadcast"
+    },
+    "public": true,
+    "weight": 1006,
+    "features": [
+        "pinled",
+        "pind0",
+        "pind1",
+        "buttona",
+        "wifi",
+        "bluetooth",
+        "thread",
+        "zigbee",
+        "radio",
+        "serial",
+        "i2c",
+        "spi"
+    ]
+}

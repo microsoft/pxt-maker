@@ -80,7 +80,7 @@ namespace pxsim.visuals {
         private showIndices: boolean = false;
         private lastLocation: Coord = [0, 0];
 
-        constructor(public parsePinString: (name: string) => Pin) {
+        constructor(public parsePinString: (name: string) => Pin, private standalone: boolean = false) {
         }
 
         private toSvg(x: number, y: number): [number, number] {
@@ -104,8 +104,11 @@ namespace pxsim.visuals {
             this.tracePolylines = [];
             this.lastRgb = [];
             for (let i = 0; i < 60; i++) this.lastRgb.push([0, 0, 0]);
+            if (otherParams && otherParams["standalone"] === "true") {
+                this.standalone = true;
+            }
 
-            this.pin = this.parsePinString(otherParams["dataPin"] || otherParams["pin"])
+            this.pin = this.parsePinString((otherParams && (otherParams["dataPin"] || otherParams["pin"])) || "")
                 || this.parsePinString("pins.D10")
                 || this.parsePinString("pins.MOSI");
             this.state = state(this.pin);
@@ -118,33 +121,35 @@ namespace pxsim.visuals {
             this.treeGroup = <SVGGElement>svg.elt("g");
             this.element = this.treeGroup;
 
-            // Header carrier & 3 pins at top (y = 0) matching pxtparts.json pinLocations: x=60,75,90
-            const headerGroup = svg.child(this.treeGroup, "g", {});
-            svg.child(headerGroup, "rect", {
-                x: 52, y: -4, width: 46, height: 11, rx: 2,
-                fill: "#22272e", stroke: "#444c56", "stroke-width": 0.8
-            });
-            const pinLabels = ["DIN", "3V3", "GND"];
-            const pinXs = [60, 75, 90];
-            for (let idx = 0; idx < 3; idx++) {
-                svg.child(headerGroup, "circle", {
-                    cx: pinXs[idx], cy: 0, r: 3.2,
-                    fill: "#d4af37", stroke: "#8a6d1b", "stroke-width": 0.8
+            if (!this.standalone) {
+                // Header carrier & 3 pins at top (y = 0) matching pxtparts.json pinLocations: x=60,75,90
+                const headerGroup = svg.child(this.treeGroup, "g", {});
+                svg.child(headerGroup, "rect", {
+                    x: 52, y: -4, width: 46, height: 11, rx: 2,
+                    fill: "#22272e", stroke: "#444c56", "stroke-width": 0.8
                 });
-                const lbl = svg.child(headerGroup, "text", {
-                    x: pinXs[idx], y: 5.5,
-                    "text-anchor": "middle",
-                    "font-family": "monospace",
-                    "font-size": 4.2,
-                    fill: "#e6edf3"
-                });
-                lbl.textContent = pinLabels[idx];
+                const pinLabels = ["DIN", "3V3", "GND"];
+                const pinXs = [60, 75, 90];
+                for (let idx = 0; idx < 3; idx++) {
+                    svg.child(headerGroup, "circle", {
+                        cx: pinXs[idx], cy: 0, r: 3.2,
+                        fill: "#d4af37", stroke: "#8a6d1b", "stroke-width": 0.8
+                    });
+                    const lbl = svg.child(headerGroup, "text", {
+                        x: pinXs[idx], y: 5.5,
+                        "text-anchor": "middle",
+                        "font-family": "monospace",
+                        "font-size": 4.2,
+                        fill: "#e6edf3"
+                    });
+                    lbl.textContent = pinLabels[idx];
+                }
             }
 
             // Nested SVG for the exact KiCad PCB outline (75.41 x 105.60 mm scaled to 150 x 210)
             this.treeSvg = <SVGSVGElement>svg.child(this.treeGroup, "svg", {
                 x: 0,
-                y: 8,
+                y: this.standalone ? 0 : 8,
                 width: 150,
                 height: 210,
                 viewBox: XMAS_PCB_OUTLINE.viewBox
@@ -271,9 +276,12 @@ namespace pxsim.visuals {
                 };
                 chip.addEventListener("mouseenter", inspectLed);
                 chip.addEventListener("pointerdown", inspectLed);
+                const defaultLabel = this.standalone
+                    ? "xmas-tree Pro (60 LEDs · ESP32-C6)"
+                    : "XIAO Xmas Tree (60 LEDs · D10)";
                 chip.addEventListener("mouseleave", () => {
                     if (this.inspectorText) {
-                        this.inspectorText.textContent = "XIAO Xmas Tree (60 LEDs · D10)";
+                        this.inspectorText.textContent = defaultLabel;
                     }
                 });
 
@@ -292,7 +300,8 @@ namespace pxsim.visuals {
             }
 
             // Bottom control bar (D5 Btn A, D6 Btn B, PCB/Holz toggle, # toggle, LED inspector)
-            const bar = svg.child(this.treeGroup, "g", { transform: "translate(0, 220)" });
+            const barY = this.standalone ? 212 : 220;
+            const bar = svg.child(this.treeGroup, "g", { transform: `translate(0, ${barY})` });
             svg.child(bar, "rect", {
                 x: 2, y: 0, width: 146, height: 22, rx: 4,
                 fill: "#141a17", stroke: "#2d3b34", "stroke-width": 0.8
@@ -339,7 +348,9 @@ namespace pxsim.visuals {
                 x: 75, y: 19.5, "text-anchor": "middle",
                 class: "sim-xmas-tree-inspector"
             });
-            this.inspectorText.textContent = "XIAO Xmas Tree (60 LEDs · D10)";
+            this.inspectorText.textContent = this.standalone
+                ? "xmas-tree Pro (60 LEDs · ESP32-C6)"
+                : "XIAO Xmas Tree (60 LEDs · D10)";
         }
 
         private mkButtonControl(parent: Element, x: number, y: number, label: string, pin: Pin) {
@@ -456,5 +467,41 @@ namespace pxsim.visuals {
         }
 
         public updateTheme(): void { }
+    }
+
+    export class XmasTreeBoardSvg extends MetroBoardSvg {
+        private treeView: ChristmasTreeView;
+
+        constructor(props: MetroBoardProps) {
+            super(props);
+
+            const el = this.getView().el;
+            const b = this.board || (pxsim.board() as pxsim.DalBoard);
+
+            this.treeView = new ChristmasTreeView(pxsim.parsePinString, true);
+            this.treeView.init(
+                b ? b.bus : null,
+                (pin: Pin) => b ? b.neopixelState(pin ? pin.id : 0) : null,
+                el,
+                { standalone: "true" }
+            );
+
+            const styleEl = svg.child(el, "style", {});
+            styleEl.textContent = this.treeView.style;
+
+            const viewW = this.getView().w || 190;
+            const xOff = Math.max(0, (viewW - 150) / 2);
+            this.treeView.moveToCoord([xOff, 2]);
+            el.appendChild(this.treeView.element);
+
+            this.updateState();
+        }
+
+        public updateState() {
+            super.updateState();
+            if (this.treeView) {
+                this.treeView.updateState();
+            }
+        }
     }
 }

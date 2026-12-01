@@ -11,6 +11,13 @@
 
 ---
 
+* name: xmas-tree Pro
+* url: /boards/xmas-tree-pro
+* cardType: template
+* imageUrl: /static/libs/xmas-tree-pro.svg
+
+---
+
 * name: Raspberry Pi Pico RP2040
 * url: /boards/rpi-pico
 * cardType: template

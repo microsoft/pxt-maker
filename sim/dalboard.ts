@@ -195,7 +195,8 @@ namespace pxsim {
             const options = (msg.options || {}) as pxt.RuntimeOptions;
 
             const boardDef = msg.boardDefinition;
-            const cmpsList = msg.parts;
+            const onboard = (boardDef && boardDef.onboardComponents) || [];
+            const cmpsList = (msg.parts || []).filter(p => p !== "christmastree" || onboard.indexOf("christmastree") < 0);
             cmpsList.sort();
             const cmpDefs = msg.partDefinitions || {};
             const fnArgs = msg.fnArgs;

@@ -86,6 +86,7 @@ jobs:
           mkdir -p built/hexcache
           node -e 'const fs=require("fs"); const t=JSON.parse(fs.readFileSync("pxtarget.json","utf8")); t.versions={target:"0.15.80",pxt:"13.3.3"}; t.bundledpkgs={}; fs.writeFileSync("built/target.json", JSON.stringify(t, null, 2));'
           (cd libs/seeed-xiao-esp32c6 && node ../../../pxt/built/pxt.js build --localbuild --hwvariant esp32c6)
+          (cd libs/xmas-tree-pro && node ../../../pxt/built/pxt.js build --localbuild --hwvariant esp32c6)
           (cd tests/e2e-xiao-esp32c6-neopixel && node ../../../pxt/built/pxt.js build --localbuild --hwvariant esp32c6)
           (cd libs/rpi-pico2 && PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant rp2350)
           (cd libs/rpi-pico2-w && PXT_NODOCKER=force node ../../../pxt/built/pxt.js build --localbuild --hwvariant rp2350)

@@ -34,6 +34,7 @@
   * [XinaBox CS11](/boards/xinabox-cs11)
 * [Misc](/boards/misc)
   * [Seeed Studio XIAO ESP32-C6](/boards/seeed-xiao-esp32c6)
+  * [xmas-tree Pro](/boards/xmas-tree-pro)
   * [Raspberry Pi Pico RP2040](/boards/rpi-pico)
   * [Raspberry Pi Pico 2 (RP2350)](/boards/rpi-pico2)
   * [Raspberry Pi Pico 2 W (RP2350)](/boards/rpi-pico2-w)
