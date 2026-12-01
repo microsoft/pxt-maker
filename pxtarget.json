@@ -108,6 +108,7 @@
         "libs/espressif-esp32-devkit-c",
         "libs/seeed-xiao-esp32c6",
         "libs/seeed-xiao-rp2040",
+        "libs/xmas-tree",
         "libs/xmas-tree-pro",
         "libs/rpi-pico",
         "libs/rpi-pico2",

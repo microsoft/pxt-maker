@@ -1,6 +1,7 @@
 # Boards
 
 * [Christmas Trees](/boards/christmas-trees)
+    * [Christmas Tree RP2040](/boards/xmas-tree)
     * [Christmas Tree ESP32-C6](/boards/xmas-tree-pro)
 * [Seeed Studio](/boards/seeed-studio)
     * [Seeed Studio XIAO ESP32-C6](/boards/seeed-xiao-esp32c6)

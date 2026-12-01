@@ -353,6 +353,12 @@ namespace pxsim.visuals {
                 : "XIAO Xmas Tree (60 LEDs · D10)";
         }
 
+        public setStandaloneTitle(title: string): void {
+            if (this.inspectorText) {
+                this.inspectorText.textContent = title;
+            }
+        }
+
         private mkButtonControl(parent: Element, x: number, y: number, label: string, pin: Pin) {
             const g = svg.child(parent, "g", { class: "sim-xmas-tree-btn" });
             const rect = svg.child(g, "rect", {
@@ -493,6 +499,10 @@ namespace pxsim.visuals {
             const xOff = Math.max(0, (viewW - 150) / 2);
             this.treeView.moveToCoord([xOff, 2]);
             el.appendChild(this.treeView.element);
+
+            if (props.boardDef && props.boardDef.driveDisplayName === "RPI-RP2") {
+                this.treeView.setStandaloneTitle("Christmas Tree RP2040 (60 LEDs)");
+            }
 
             this.updateState();
         }
