@@ -46,8 +46,11 @@ namespace pxsim.visuals {
                 cursor: pointer;
                 transition: transform 0.08s ease;
             }
+            .sim-xmas-tree-btn:hover .sim-xmas-tree-btn-cap {
+                stroke: #c49a45;
+            }
             .sim-xmas-tree-btn:active {
-                opacity: 0.8;
+                opacity: 0.85;
             }
             .sim-xmas-tree-pill {
                 cursor: pointer;
@@ -55,7 +58,7 @@ namespace pxsim.visuals {
             }
             .sim-xmas-tree-inspector {
                 font-family: monospace;
-                font-size: 6.5px;
+                font-size: 5px;
                 fill: #d4e3da;
                 user-select: none;
             }
@@ -146,12 +149,14 @@ namespace pxsim.visuals {
                 }
             }
 
-            // Nested SVG for the exact KiCad PCB outline (75.41 x 105.60 mm scaled to 150 x 210)
+            // Nested SVG for the exact KiCad PCB outline (75.41 x 105.60 mm)
+            const treeW = this.standalone ? 162 : 150;
+            const treeH = this.standalone ? 226 : 210;
             this.treeSvg = <SVGSVGElement>svg.child(this.treeGroup, "svg", {
                 x: 0,
                 y: this.standalone ? 0 : 8,
-                width: 150,
-                height: 210,
+                width: treeW,
+                height: treeH,
                 viewBox: XMAS_PCB_OUTLINE.viewBox
             });
 
@@ -299,64 +304,159 @@ namespace pxsim.visuals {
                 this.ledNodes.push({ outerGlow, innerGlow, chip, lbl });
             }
 
-            // Bottom control bar (D5 Btn A, D6 Btn B, PCB/Holz toggle, # toggle, LED inspector)
-            const barY = this.standalone ? 212 : 220;
-            const bar = svg.child(this.treeGroup, "g", { transform: `translate(0, ${barY})` });
-            svg.child(bar, "rect", {
-                x: 2, y: 0, width: 146, height: 22, rx: 4,
-                fill: "#141a17", stroke: "#2d3b34", "stroke-width": 0.8
-            });
+            if (this.standalone) {
+                // Two tactile buttons A (D5) on the left and B (D6) on the right of the tree
+                this.mkSideButtonControl(this.treeGroup, 2, 195, "A", "D5", this.pinA);
+                this.mkSideButtonControl(this.treeGroup, 126, 195, "B", "D6", this.pinB);
 
-            this.mkButtonControl(bar, 6, 3, "A (D5)", this.pinA);
-            this.mkButtonControl(bar, 38, 3, "B (D6)", this.pinB);
+                // Compact bottom bar (inspector text, PCB/Holz toggle, # toggle)
+                const bar = svg.child(this.treeGroup, "g", { transform: "translate(0, 227)" });
+                svg.child(bar, "rect", {
+                    x: -12, y: 0, width: 186, height: 15, rx: 3.5,
+                    fill: "#141a17", stroke: "#2d3b34", "stroke-width": 0.8
+                });
 
-            // PCB / Holz toggle
-            const modeBtn = svg.child(bar, "g", { class: "sim-xmas-tree-pill" });
-            svg.child(modeBtn, "rect", {
-                x: 72, y: 3, width: 44, height: 10, rx: 2,
-                fill: "#203028", stroke: "#486858", "stroke-width": 0.6
-            });
-            this.modeLabel = <SVGTextElement>svg.child(modeBtn, "text", {
-                x: 94, y: 9.8, "text-anchor": "middle",
-                "font-family": "monospace", "font-size": 5.5, fill: "#d4e3da"
-            });
-            this.modeLabel.textContent = "PCB";
-            modeBtn.addEventListener("click", () => {
-                this.isHolz = !this.isHolz;
-                this.modeLabel.textContent = this.isHolz ? "Holz" : "PCB";
-                this.updateTreeTypeVisuals();
-                this.updateState();
-            });
+                this.inspectorText = <SVGTextElement>svg.child(bar, "text", {
+                    x: -6, y: 9.5, "text-anchor": "start",
+                    class: "sim-xmas-tree-inspector"
+                });
+                this.inspectorText.textContent = "Christmas Tree ESP32-C6 (60 LEDs)";
 
-            // #0..59 indices toggle
-            const idxBtn = svg.child(bar, "g", { class: "sim-xmas-tree-pill" });
-            svg.child(idxBtn, "rect", {
-                x: 120, y: 3, width: 24, height: 10, rx: 2,
-                fill: "#203028", stroke: "#486858", "stroke-width": 0.6
-            });
-            const idxTxt = svg.child(idxBtn, "text", {
-                x: 132, y: 9.8, "text-anchor": "middle",
-                "font-family": "monospace", "font-size": 5.5, fill: "#d4e3da"
-            });
-            idxTxt.textContent = "#";
-            idxBtn.addEventListener("click", () => {
-                this.showIndices = !this.showIndices;
-                this.indicesGroup.style.display = this.showIndices ? "block" : "none";
-            });
+                // PCB / Holz toggle
+                const modeBtn = svg.child(bar, "g", { class: "sim-xmas-tree-pill" });
+                svg.child(modeBtn, "rect", {
+                    x: 128, y: 2.5, width: 26, height: 10, rx: 2,
+                    fill: "#203028", stroke: "#486858", "stroke-width": 0.6
+                });
+                this.modeLabel = <SVGTextElement>svg.child(modeBtn, "text", {
+                    x: 141, y: 9.2, "text-anchor": "middle",
+                    "font-family": "monospace", "font-size": 5.2, fill: "#d4e3da"
+                });
+                this.modeLabel.textContent = "PCB";
+                modeBtn.addEventListener("click", () => {
+                    this.isHolz = !this.isHolz;
+                    this.modeLabel.textContent = this.isHolz ? "Holz" : "PCB";
+                    this.updateTreeTypeVisuals();
+                    this.updateState();
+                });
 
-            this.inspectorText = <SVGTextElement>svg.child(bar, "text", {
-                x: 75, y: 19.5, "text-anchor": "middle",
-                class: "sim-xmas-tree-inspector"
-            });
-            this.inspectorText.textContent = this.standalone
-                ? "Christmas Tree ESP32-C6 (60 LEDs)"
-                : "XIAO Xmas Tree (60 LEDs · D10)";
+                // #0..59 indices toggle
+                const idxBtn = svg.child(bar, "g", { class: "sim-xmas-tree-pill" });
+                svg.child(idxBtn, "rect", {
+                    x: 157, y: 2.5, width: 14, height: 10, rx: 2,
+                    fill: "#203028", stroke: "#486858", "stroke-width": 0.6
+                });
+                const idxTxt = svg.child(idxBtn, "text", {
+                    x: 164, y: 9.2, "text-anchor": "middle",
+                    "font-family": "monospace", "font-size": 5.2, fill: "#d4e3da"
+                });
+                idxTxt.textContent = "#";
+                idxBtn.addEventListener("click", () => {
+                    this.showIndices = !this.showIndices;
+                    this.indicesGroup.style.display = this.showIndices ? "block" : "none";
+                });
+            } else {
+                // Bottom control bar for external breadboard part (D5 Btn A, D6 Btn B, PCB/Holz toggle, # toggle, LED inspector)
+                const bar = svg.child(this.treeGroup, "g", { transform: "translate(0, 220)" });
+                svg.child(bar, "rect", {
+                    x: 2, y: 0, width: 146, height: 22, rx: 4,
+                    fill: "#141a17", stroke: "#2d3b34", "stroke-width": 0.8
+                });
+
+                this.mkButtonControl(bar, 6, 3, "A (D5)", this.pinA);
+                this.mkButtonControl(bar, 38, 3, "B (D6)", this.pinB);
+
+                // PCB / Holz toggle
+                const modeBtn = svg.child(bar, "g", { class: "sim-xmas-tree-pill" });
+                svg.child(modeBtn, "rect", {
+                    x: 72, y: 3, width: 44, height: 10, rx: 2,
+                    fill: "#203028", stroke: "#486858", "stroke-width": 0.6
+                });
+                this.modeLabel = <SVGTextElement>svg.child(modeBtn, "text", {
+                    x: 94, y: 9.8, "text-anchor": "middle",
+                    "font-family": "monospace", "font-size": 5.5, fill: "#d4e3da"
+                });
+                this.modeLabel.textContent = "PCB";
+                modeBtn.addEventListener("click", () => {
+                    this.isHolz = !this.isHolz;
+                    this.modeLabel.textContent = this.isHolz ? "Holz" : "PCB";
+                    this.updateTreeTypeVisuals();
+                    this.updateState();
+                });
+
+                // #0..59 indices toggle
+                const idxBtn = svg.child(bar, "g", { class: "sim-xmas-tree-pill" });
+                svg.child(idxBtn, "rect", {
+                    x: 120, y: 3, width: 24, height: 10, rx: 2,
+                    fill: "#203028", stroke: "#486858", "stroke-width": 0.6
+                });
+                const idxTxt = svg.child(idxBtn, "text", {
+                    x: 132, y: 9.8, "text-anchor": "middle",
+                    "font-family": "monospace", "font-size": 5.5, fill: "#d4e3da"
+                });
+                idxTxt.textContent = "#";
+                idxBtn.addEventListener("click", () => {
+                    this.showIndices = !this.showIndices;
+                    this.indicesGroup.style.display = this.showIndices ? "block" : "none";
+                });
+
+                this.inspectorText = <SVGTextElement>svg.child(bar, "text", {
+                    x: 75, y: 19.5, "text-anchor": "middle",
+                    class: "sim-xmas-tree-inspector"
+                });
+                this.inspectorText.textContent = "XIAO Xmas Tree (60 LEDs · D10)";
+            }
         }
 
         public setStandaloneTitle(title: string): void {
             if (this.inspectorText) {
                 this.inspectorText.textContent = title;
             }
+        }
+
+        private mkSideButtonControl(parent: Element, x: number, y: number, title: string, subLabel: string, pin: Pin) {
+            const g = svg.child(parent, "g", { class: "sim-xmas-tree-btn" });
+            svg.title(g, `${title} (${subLabel})`);
+            svg.child(g, "rect", {
+                x, y, width: 34, height: 24, rx: 4,
+                fill: "#141a17", stroke: "#486858", "stroke-width": 0.9
+            });
+            const cap = svg.child(g, "circle", {
+                cx: x + 17, cy: y + 10, r: 6.5,
+                class: "sim-xmas-tree-btn-cap",
+                fill: "#263238", stroke: "#8aa396", "stroke-width": 0.9
+            });
+            const txt = svg.child(g, "text", {
+                x: x + 17, y: y + 12.2, "text-anchor": "middle",
+                "font-family": "monospace", "font-size": 6.5, "font-weight": "700", fill: "#eceff1",
+                "pointer-events": "none"
+            });
+            txt.textContent = title;
+            const sub = svg.child(g, "text", {
+                x: x + 17, y: y + 21.5, "text-anchor": "middle",
+                "font-family": "monospace", "font-size": 4.4, fill: "#9fb3a8",
+                "pointer-events": "none"
+            });
+            sub.textContent = subLabel;
+
+            const setPressed = (pressed: boolean) => {
+                if (pin) {
+                    pin.setValue(pressed ? 0 : 1023);
+                }
+                const b = board();
+                if (b && b.buttonState && b.buttonState.buttonsByPin && pin) {
+                    const btn = b.buttonState.buttonsByPin[pin.id + ""];
+                    if (btn) btn.setPressed(pressed);
+                }
+                svg.hydrate(cap, {
+                    fill: pressed ? "#c49a45" : "#263238",
+                    stroke: pressed ? "#ffd54f" : "#8aa396"
+                });
+            };
+
+            pointerEvents.down.forEach(ev => g.addEventListener(ev, () => setPressed(true)));
+            g.addEventListener(pointerEvents.up, () => setPressed(false));
+            g.addEventListener(pointerEvents.leave, () => setPressed(false));
         }
 
         private mkButtonControl(parent: Element, x: number, y: number, label: string, pin: Pin) {
@@ -496,8 +596,8 @@ namespace pxsim.visuals {
             styleEl.textContent = this.treeView.style;
 
             const viewW = this.getView().w || 190;
-            const xOff = Math.max(0, (viewW - 150) / 2);
-            this.treeView.moveToCoord([xOff, 2]);
+            const xOff = Math.max(0, (viewW - 162) / 2);
+            this.treeView.moveToCoord([xOff, 1]);
             el.appendChild(this.treeView.element);
 
             if (props.boardDef && props.boardDef.driveDisplayName === "RPI-RP2") {
