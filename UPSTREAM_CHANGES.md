@@ -6,7 +6,7 @@ Complete comparison of the `chatelao/*` forks against their upstream parents, fo
 
 | Repository | Branch | Upstream Parent | Delta vs. Upstream | Other Custom Branches? |
 | :--- | :--- | :--- | :--- | :--- |
-| [chatelao/pxt-maker](https://github.com/chatelao/pxt-maker) | `master` (`533a97d1`) | `microsoft/pxt-maker:master` | **+35 commits** (0 behind; 144 files, +12,952 / -312) | None (all other branches match upstream) |
+| [chatelao/pxt-maker](https://github.com/chatelao/pxt-maker) | `master` (`6956323`) | `microsoft/pxt-maker:master` | **+36 commits** (0 behind) | None (all other branches match upstream) |
 | [chatelao/qemu](https://github.com/chatelao/qemu) | `esp-develop` (`8146f7ee`) | `espressif/qemu:esp-develop` | **+1 commit** (0 behind; 5 files, +190) | None (all 8 other branches match `espressif/qemu` identically) |
 | [chatelao/pxt](https://github.com/chatelao/pxt) | `master` (`1a04a89a`) | `microsoft/pxt:master` | **+10 commits** (3 behind; 2 cancel out via revert) | None |
 | [chatelao/pxt-common-packages](https://github.com/chatelao/pxt-common-packages) | `master` (`a19ad919`) | `microsoft/pxt-common-packages:master` | **+12 commits** (0 behind) | None |
@@ -25,7 +25,7 @@ All other branches (`master`, `esp-develop-based-on-9.2.0`, `esp-develop-based-o
 
 ---
 
-### 2. `chatelao/pxt-maker` (vs. `microsoft/pxt-maker:master` — 35 commits)
+### 2. `chatelao/pxt-maker` (vs. `microsoft/pxt-maker:master` — 36 commits)
 
 #### A. New Boards & Core Variants
 1. **Seeed Studio XIAO ESP32-C6 + `esp32c6` variant (ESP-IDF v5.5.6)**
@@ -47,9 +47,10 @@ All other branches (`master`, `esp-develop-based-on-9.2.0`, `esp-develop-based-o
 4. **Multi-Core Support (`numCores: 2`)**
    - `7902177e`: Enables `runtime.numCores = 2` on `rp2040` and `esp32` variants in [`pxtarget.json`](pxtarget.json) + [`tests/e2e-multicore.js`](tests/e2e-multicore.js).
 
-#### B. Custom Product / Extension: Christmas Tree 60-LED PCB & Standalone Board
+#### B. Custom Product / Extension: Christmas Tree 60-LED PCB & Standalone Boards
 - `c6eb5272`, `f9c28602`, `1434edfb`: Adds [`libs/christmas-tree`](libs/christmas-tree) (60-LED WS2811 tree module, TwinkleFOX palettes, `VirtualSegment`, distance LUTs, `onButtonPressed`), simulator component ([`sim/visuals/christmastree.ts`](sim/visuals/christmastree.ts)), WS2811 frame verifier, and QEMU E2E test.
 - `0ddb162d`, `99b17b45`: Adds standalone [`libs/xmas-tree-pro`](libs/xmas-tree-pro) ("Christmas Tree ESP32-C6") board + docs + E2E test.
+- `6956323`: Adds standalone [`libs/xmas-tree`](libs/xmas-tree) ("Christmas Tree RP2040") board.
 
 #### C. Theme, Galleries & Docs Customization
 - `d7cf0b6e`: Enables `appTheme.coloredToolbox: true` in [`pxtarget.json`](pxtarget.json).
@@ -131,6 +132,6 @@ Split this into **two stages** so upstream maintainers can review manageable PRs
 | Area | Commits (`pxt-maker` / `pxt`) | Reason to Keep in Fork |
 | :--- | :--- | :--- |
 | **Gallery & docs pruning** (removing Arduino, Jacdac, etc.) | `2daf6b3c`, `845ab949`, `c1bd55c2`, `533a97d1` | Fork-specific curation for your site; upstream `pxt-maker` hosts all vendor boards. |
-| **Christmas Tree 60-LED PCB & `xmas-tree-pro` board** | `c6eb5272`, `f9c28602`, `1434edfb`, `0ddb162d`, `99b17b45` | Custom hardware product; better distributed as a standalone MakeCode GitHub extension (`pxt-christmas-tree`) or kept in your fork. |
+| **Christmas Tree 60-LED PCB, `xmas-tree` & `xmas-tree-pro` boards** | `c6eb5272`, `f9c28602`, `1434edfb`, `0ddb162d`, `99b17b45`, `6956323` | Custom hardware products; better distributed as a standalone MakeCode GitHub extension (`pxt-christmas-tree`) or kept in your fork. |
 | **Fork CI & GitHub Pages deployment** | `6c4db9e7`, `c96fdd20`, `b75e8abf`, `b6e10c3c`, `c87802b8`, `4d7034e3`, `22044c36` | Hardcodes `chatelao/pxt`, `chatelao/pxt-common-packages`, and GitHub Pages static deployment. |
 | **Reverted gulp change** | `pxt`: `11fb0850` + `3bb214c5` | Net no-op; omit completely. |
