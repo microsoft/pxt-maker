@@ -1,6 +1,6 @@
-# xmas-tree Pro
+# Christmas Tree ESP32-C6
 
-The **xmas-tree Pro** is a standalone 60-LED WS2812B Christmas Tree PCB powered by an **ESP32-C6** baseboard (160 MHz RISC-V, 512 KB SRAM, 4 MB Flash) with integrated 2.4 GHz **Wi-Fi 6 (802.11ax)**, **Bluetooth 5.3 (BLE)**, and **IEEE 802.15.4 (Thread & Zigbee 3.0)** radios.
+The **Christmas Tree ESP32-C6** is a standalone 60-LED WS2812B Christmas Tree PCB powered by an **ESP32-C6** baseboard (160 MHz RISC-V, 512 KB SRAM, 4 MB Flash) with integrated 2.4 GHz **Wi-Fi 6 (802.11ax)**, **Bluetooth 5.3 (BLE)**, and **IEEE 802.15.4 (Thread & Zigbee 3.0)** radios.
 
 ```sim
 christmasTree.initTree(TreeType.PCB, 80, true)

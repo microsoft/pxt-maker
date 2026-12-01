@@ -309,7 +309,7 @@ function captureStandaloneLayout(compileRes) {
     );
     const bodyStart = dom.indexOf("<body");
     const bodyDom = bodyStart >= 0 ? dom.slice(bodyStart) : dom;
-    assert.ok(bodyDom.includes("xmas-tree Pro (60 LEDs"), "Expected standalone xmas-tree Pro inspector text in body DOM");
+    assert.ok(bodyDom.includes("Christmas Tree ESP32-C6 (60 LEDs"), "Expected standalone Christmas Tree ESP32-C6 inspector text in body DOM");
     assert.ok(!bodyDom.includes("sim-breadboard"), "Expected standalone board to render without breadboard");
 
     execFileSync(

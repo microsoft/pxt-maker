@@ -1,6 +1,6 @@
 {
     "name": "xmas-tree-pro",
-    "description": "Support for xmas-tree Pro (ESP32-C6 baseboard)",
+    "description": "Support for Christmas Tree ESP32-C6",
     "files": [
         "README.md",
         "device.d.ts",

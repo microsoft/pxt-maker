@@ -1,6 +1,6 @@
-# xmas-tree Pro
+# Christmas Tree ESP32-C6
 
-Standalone MakeCode board for the **xmas-tree Pro** 60-LED WS2812B Christmas Tree PCB powered by an **ESP32-C6** baseboard (160 MHz RISC-V, Wi-Fi 6, BLE 5.3, Thread & Zigbee 3.0).
+Standalone MakeCode board for the **Christmas Tree ESP32-C6** 60-LED WS2812B Christmas Tree PCB powered by an **ESP32-C6** baseboard (160 MHz RISC-V, Wi-Fi 6, BLE 5.3, Thread & Zigbee 3.0).
 
 - **Onboard 60-LED Tree (`D10`):** Built-in `christmasTree` blocks with segments, virtual segments, CIE-L* luminance curve, white balance, and TwinkleFOX palettes.
 - **Onboard Buttons (`D5`, `D6`):** Taster A (`D5`) and Taster B (`D6`) with internal pull-up and debounce.

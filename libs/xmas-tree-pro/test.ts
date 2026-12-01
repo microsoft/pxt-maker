@@ -1,4 +1,4 @@
-// xmas-tree Pro standalone board verification
+// Christmas Tree ESP32-C6 standalone board verification
 christmasTree.initTree(TreeType.PCB, 80, true);
 christmasTree.fillSegment(TreeSegment.Star, 0xffd700);
 christmasTree.setPixel(0, 0x00ff00);
@@ -10,4 +10,4 @@ christmasTree.onButtonPressed(TreeButton.A, () => {
 });
 
 radio.setGroup(42);
-serial.writeLine("xmas-tree Pro OK");
+serial.writeLine("Christmas Tree ESP32-C6 OK");

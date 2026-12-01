@@ -277,7 +277,7 @@ namespace pxsim.visuals {
                 chip.addEventListener("mouseenter", inspectLed);
                 chip.addEventListener("pointerdown", inspectLed);
                 const defaultLabel = this.standalone
-                    ? "xmas-tree Pro (60 LEDs · ESP32-C6)"
+                    ? "Christmas Tree ESP32-C6 (60 LEDs)"
                     : "XIAO Xmas Tree (60 LEDs · D10)";
                 chip.addEventListener("mouseleave", () => {
                     if (this.inspectorText) {
@@ -349,7 +349,7 @@ namespace pxsim.visuals {
                 class: "sim-xmas-tree-inspector"
             });
             this.inspectorText.textContent = this.standalone
-                ? "xmas-tree Pro (60 LEDs · ESP32-C6)"
+                ? "Christmas Tree ESP32-C6 (60 LEDs)"
                 : "XIAO Xmas Tree (60 LEDs · D10)";
         }
 
