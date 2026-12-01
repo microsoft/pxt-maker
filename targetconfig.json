@@ -53,25 +53,9 @@
     }
   },
   "galleries": {
-    "Adafruit": "/boards/adafruit",
-    "SparkFun": "/boards/sparkfun",
-    "XinaBox": "/boards/xinabox",
-    "Misc": "/boards/misc",
-    "Digital IO": "/projects/digital-io",
-    "Analog IO": "/projects/analog-io",
-    "Pixel": "/projects/pixel",
-    "Light": "/projects/light",
-    "Music": "/projects/music",
-    "Servos": "/projects/servos",
-    "HID": "/projects/hid",
-    "Screen": "/projects/screen",
-    "Accelerometer": "/projects/accelerometer",
-    "Serial": "/projects/serial",
-    "Storage": "/projects/storage",
-    "LCD": "/projects/lcd",
-    "LoRa": "/projects/lora",
-    "Power": "/projects/power",
-    "Bit Radio": "/projects/radio",
-    "Boards": "/boards"
+    "Christmas Trees": "/boards/christmas-trees",
+    "Seeed Studio": "/boards/seeed-studio",
+    "Raspberry": "/boards/raspberry",
+    "Adafruit": "/boards/adafruit"
   }
 }
