@@ -53,9 +53,7 @@
     }
   },
   "galleries": {
-    "Jacdac": "/boards/jacdac",
     "Adafruit": "/boards/adafruit",
-    "Arduino": "/boards/arduino",
     "SparkFun": "/boards/sparkfun",
     "XinaBox": "/boards/xinabox",
     "Misc": "/boards/misc",

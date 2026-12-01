@@ -3,19 +3,9 @@
 ```codecard
 [
     {
-        "name": "Jacdac",
-        "url": "/boards/jacdac",
-        "imageUrl": "/static/libs/jacdac-iot-s2.jpg"
-    },
-    {
         "name": "Adafruit",
         "url": "/boards/adafruit",
         "imageUrl": "/static/libs/adafruit-metro-m0-express.jpg"
-    },
-    {
-        "name": "Arduino",
-        "url": "/boards/arduino",
-        "imageUrl": "/static/libs/arduino-mkr1000.jpg"
     },
     {
         "name": "SparkFun",
@@ -129,9 +119,7 @@
 
 ## See Also
 
-[Jacdac](/boards/jacdac),
 [Adafruit](/boards/adafruit),
-[Arduino](/boards/arduino),
 [SparkFun](/boards/sparkfun),
 [XinaBox](/boards/xinabox),
 [Misc](/boards/misc),
