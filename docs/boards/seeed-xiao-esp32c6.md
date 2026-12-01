@@ -28,7 +28,7 @@ The XIAO ESP32-C6 includes an onboard ceramic antenna and a U.FL connector for a
 
 ```typescript
 // Use external U.FL antenna (true) or onboard ceramic antenna (false)
-_wifi.setExternalAntenna(true)
+net.useExternalAntenna(true)
 ```
 
 ---
@@ -50,9 +50,9 @@ forever(function () {
 })
 ```
 
-### 2. Wi-Fi 6, UDP & MQTT (`net` / `_wifi` / `mqtt`)
+### 2. Wi-Fi 6, UDP & MQTT (`net` / `mqtt`)
 
-Connect to a Wi-Fi 6 (802.11ax) or 802.11b/g/n access point, start a SoftAP, or exchange UDP datagrams directly with peer boards.
+Scan for Wi-Fi 6 (802.11ax) or 802.11b/g/n access points, start a SoftAP, or exchange UDP datagrams directly with peer boards using the `net` controller.
 
 ```typescript
 const ctrl = net.instance().controller

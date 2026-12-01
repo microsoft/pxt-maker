@@ -3,6 +3,7 @@ const path = require("path");
 const assert = require("assert");
 
 require("../../pxt/built/pxt.js");
+const { loadPackageFiles } = require("./pxt-package-loader");
 
 const makerDir = path.resolve(__dirname, "..");
 const commonLibsDir = path.resolve(makerDir, "../pxt-common-packages/libs");
@@ -36,63 +37,6 @@ function verifyBoardFiles() {
     console.log("✔ seeed-xiao-esp32c6/board.json verified");
 }
 
-function loadPackageFiles(pkgDir, prefix, visited = new Set(), out = {}) {
-    const abs = path.resolve(pkgDir);
-    if (visited.has(abs)) return out;
-    visited.add(abs);
-
-    const cfgPath = path.join(abs, "pxt.json");
-    if (!fs.existsSync(cfgPath)) return out;
-    const cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
-
-    const dirsToSearch = [abs];
-    let curCfg = cfg;
-    let curDir = abs;
-    while (curCfg.additionalFilePath) {
-        const addDir = path.resolve(curDir, curCfg.additionalFilePath);
-        dirsToSearch.push(addDir);
-        const addCfgPath = path.join(addDir, "pxt.json");
-        if (fs.existsSync(addCfgPath)) {
-            curCfg = JSON.parse(fs.readFileSync(addCfgPath, "utf8"));
-            curDir = addDir;
-            if (!cfg.dependencies && curCfg.dependencies) cfg.dependencies = curCfg.dependencies;
-            if (!cfg.files && curCfg.files) cfg.files = curCfg.files;
-        } else {
-            break;
-        }
-    }
-    if (!cfg.dependencies) cfg.dependencies = {};
-    if (!cfg.files) cfg.files = [];
-    out[prefix + "pxt.json"] = JSON.stringify(cfg);
-
-    const wantedFiles = new Set(cfg.files || []);
-    for (const d of dirsToSearch) {
-        for (const fn of fs.readdirSync(d)) {
-            if (fn === "pxt.json") continue;
-            if (wantedFiles.size === 0 || wantedFiles.has(fn) || /\.(ts|d\.ts)$/.test(fn)) {
-                const full = path.join(d, fn);
-                if (fs.statSync(full).isFile() && !(prefix + fn in out)) {
-                    out[prefix + fn] = fs.readFileSync(full, "utf8");
-                }
-            }
-        }
-    }
-
-    const deps = Object.assign({}, cfg.dependencies || {});
-    for (const dep of Object.keys(deps)) {
-        const depSpec = deps[dep];
-        if (depSpec.startsWith("file:")) {
-            const rel = depSpec.slice(5);
-            let depDir = path.resolve(abs, rel);
-            if (!fs.existsSync(depDir)) {
-                depDir = path.join(commonLibsDir, dep);
-            }
-            loadPackageFiles(depDir, `pxt_modules/${dep}/`, visited, out);
-        }
-    }
-    return out;
-}
-
 async function verifySamplesCompile() {
     pxtarget.bundledpkgs = pxtarget.bundledpkgs || {};
     pxtarget.versions = pxtarget.versions || { target: "0.0.0", pxt: "0.0.0" };
@@ -104,8 +48,8 @@ async function verifySamplesCompile() {
     const serialTest = fs.readFileSync(path.join(commonLibsDir, "serial---esp32/test.ts"), "utf8");
     const wifiTest = fs.readFileSync(path.join(commonLibsDir, "wifi---esp32/test.ts"), "utf8");
 
-    const fileSystem = loadPackageFiles(boardDir, "pxt_modules/seeed-xiao-esp32c6/");
-    loadPackageFiles(path.join(commonLibsDir, "base"), "pxt_modules/base/", new Set(), fileSystem);
+    const fileSystem = loadPackageFiles(boardDir, "pxt_modules/seeed-xiao-esp32c6/", commonLibsDir, new Set(), {}, true);
+    loadPackageFiles(path.join(commonLibsDir, "base"), "pxt_modules/base/", commonLibsDir, new Set(), fileSystem, true);
     const baseBuiltDir = path.join(makerDir, "libs/base/built");
     fileSystem["pxt_modules/base/pxt-core.d.ts"] = fs.readFileSync(path.join(baseBuiltDir, "pxt-core.d.ts"), "utf8");
     fileSystem["pxt_modules/base/pxt-helpers.ts"] = fs.readFileSync(path.join(baseBuiltDir, "pxt-helpers.ts"), "utf8");
@@ -196,8 +140,8 @@ async function verifyNativeVmCompile() {
 
     const boardDir = path.join(makerDir, "libs/seeed-xiao-esp32c6");
     const sampleTest = fs.readFileSync(path.join(boardDir, "test.ts"), "utf8");
-    const fileSystem = loadPackageFiles(boardDir, "pxt_modules/seeed-xiao-esp32c6/");
-    loadPackageFiles(path.join(commonLibsDir, "base"), "pxt_modules/base/", new Set(), fileSystem);
+    const fileSystem = loadPackageFiles(boardDir, "pxt_modules/seeed-xiao-esp32c6/", commonLibsDir, new Set(), {}, true);
+    loadPackageFiles(path.join(commonLibsDir, "base"), "pxt_modules/base/", commonLibsDir, new Set(), fileSystem, true);
     const baseBuiltDir = path.join(makerDir, "libs/base/built");
     fileSystem["pxt_modules/base/pxt-core.d.ts"] = fs.readFileSync(path.join(baseBuiltDir, "pxt-core.d.ts"), "utf8");
     fileSystem["pxt_modules/base/pxt-helpers.ts"] = fs.readFileSync(path.join(baseBuiltDir, "pxt-helpers.ts"), "utf8");

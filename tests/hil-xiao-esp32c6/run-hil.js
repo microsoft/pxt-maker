@@ -5,9 +5,62 @@ const fs = require("fs");
 const path = require("path");
 const { execFileSync, spawnSync } = require("child_process");
 
+const { loadPackageFiles } = require("../pxt-package-loader");
+
 const ROOT = path.resolve(__dirname, "../..");
+const COMMON_LIBS_DIR = path.resolve(ROOT, "../pxt-common-packages/libs");
 const PXT_CLI = path.resolve(ROOT, "../pxt/built/pxt.js");
 const PROJECTS_DIR = path.join(__dirname, "projects");
+
+let pxtLoaded = false;
+function getPxTarget() {
+    const pxtarget = JSON.parse(fs.readFileSync(path.join(ROOT, "pxtarget.json"), "utf8"));
+    if (!pxtarget.bundledpkgs) pxtarget.bundledpkgs = {};
+    return pxtarget;
+}
+
+function ensurePxtLoaded() {
+    if (pxtLoaded) return;
+    require(PXT_CLI);
+    global.pxt.setAppTarget(getPxTarget());
+    pxtLoaded = true;
+}
+
+async function compileDryRun(projectName) {
+    ensurePxtLoaded();
+    const projDir = path.join(PROJECTS_DIR, projectName);
+    const fileSystem = loadPackageFiles(
+        path.join(ROOT, "libs/seeed-xiao-esp32c6"),
+        "pxt_modules/seeed-xiao-esp32c6/",
+        COMMON_LIBS_DIR
+    );
+    loadPackageFiles(path.join(COMMON_LIBS_DIR, "base"), "pxt_modules/base/", COMMON_LIBS_DIR, new Set(), fileSystem);
+    const baseBuilt = path.join(ROOT, "libs/base/built");
+    fileSystem["pxt_modules/base/pxt-core.d.ts"] = fs.readFileSync(path.join(baseBuilt, "pxt-core.d.ts"), "utf8");
+    fileSystem["pxt_modules/base/pxt-helpers.ts"] = fs.readFileSync(path.join(baseBuilt, "pxt-helpers.ts"), "utf8");
+    fileSystem["pxt.json"] = fs.readFileSync(path.join(projDir, "pxt.json"), "utf8");
+    fileSystem["main.ts"] = fs.readFileSync(path.join(projDir, "main.ts"), "utf8");
+    const host = {
+        readFile: (pkg, fn) => {
+            const p = pkg.id === "this" ? fn : `pxt_modules/${pkg.id}/${fn}`;
+            return fileSystem[p] !== undefined ? fileSystem[p] : null;
+        },
+        writeFile: () => {},
+        getHexInfoAsync: async () => ({ hex: [] }),
+        cacheStoreAsync: async () => {},
+        cacheGetAsync: async () => null,
+        downloadPackageAsync: async () => {},
+        resolveVersionAsync: async () => "*"
+    };
+    const mainPkg = new global.pxt.MainPackage(host);
+    const opts = await mainPkg.getCompileOptionsAsync({ isNative: false, hasHex: false, switches: {} });
+    const res = global.pxtc.compile(opts);
+    if (!res.success || !res.outfiles[global.pxtc.BINARY_JS]) {
+        console.error(JSON.stringify(res.diagnostics, null, 2));
+        throw new Error(`Dry-run compile failed for ${projectName}`);
+    }
+    console.log(`[HIL]   OK: ${projectName}`);
+}
 
 const SUITES = {
     espnow: {
@@ -77,95 +130,6 @@ function resolvePxtCli() {
     throw new Error("Could not locate pxt CLI. Run npm run build in ../pxt first.");
 }
 
-function loadPkgFiles(pkgDir, prefix, visited = new Set(), out = {}) {
-    const abs = path.resolve(pkgDir);
-    if (visited.has(abs)) return out;
-    visited.add(abs);
-    const cfgPath = path.join(abs, "pxt.json");
-    if (!fs.existsSync(cfgPath)) return out;
-    const cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
-    const dirsToSearch = [abs];
-    let curCfg = cfg, curDir = abs;
-    while (curCfg.additionalFilePath) {
-        const addDir = path.resolve(curDir, curCfg.additionalFilePath);
-        dirsToSearch.push(addDir);
-        const addCfgPath = path.join(addDir, "pxt.json");
-        if (fs.existsSync(addCfgPath)) {
-            curCfg = JSON.parse(fs.readFileSync(addCfgPath, "utf8"));
-            curDir = addDir;
-            if (!cfg.dependencies && curCfg.dependencies) cfg.dependencies = curCfg.dependencies;
-            if (!cfg.files && curCfg.files) cfg.files = curCfg.files;
-        } else break;
-    }
-    const readFromDirs = fn => {
-        for (const d of dirsToSearch) {
-            const fp = path.join(d, fn);
-            if (fs.existsSync(fp)) return fs.readFileSync(fp, "utf8");
-        }
-        return null;
-    };
-    if (!cfg.dependencies) cfg.dependencies = {};
-    if (!cfg.files) cfg.files = [];
-    out[prefix + "pxt.json"] = JSON.stringify(cfg);
-    for (const fn of cfg.files) {
-        const content = readFromDirs(fn);
-        if (content !== null) out[prefix + fn] = content;
-    }
-    const commonLibs = path.resolve(ROOT, "../pxt-common-packages/libs");
-    for (const [dep, ver] of Object.entries(cfg.dependencies || {})) {
-        let depDir = null;
-        if (typeof ver === "string" && ver.startsWith("file:")) {
-            depDir = path.resolve(abs, ver.slice(5));
-        } else {
-            for (const base of [path.join(ROOT, "libs"), commonLibs]) {
-                const candidate = path.join(base, dep);
-                if (fs.existsSync(path.join(candidate, "pxt.json"))) {
-                    depDir = candidate;
-                    break;
-                }
-            }
-        }
-        if (depDir) loadPkgFiles(depDir, `pxt_modules/${dep}/`, visited, out);
-    }
-    return out;
-}
-
-async function compileDryRun(projectName) {
-    require(PXT_CLI);
-    const pxtarget = JSON.parse(fs.readFileSync(path.join(ROOT, "pxtarget.json"), "utf8"));
-    if (!pxtarget.bundledpkgs) pxtarget.bundledpkgs = {};
-    pxt.setAppTarget(pxtarget);
-    const projDir = path.join(PROJECTS_DIR, projectName);
-    const commonLibs = path.resolve(ROOT, "../pxt-common-packages/libs");
-    const fileSystem = loadPkgFiles(path.join(ROOT, "libs/seeed-xiao-esp32c6"), "pxt_modules/seeed-xiao-esp32c6/");
-    loadPkgFiles(path.join(commonLibs, "base"), "pxt_modules/base/", new Set(), fileSystem);
-    const baseBuilt = path.join(ROOT, "libs/base/built");
-    fileSystem["pxt_modules/base/pxt-core.d.ts"] = fs.readFileSync(path.join(baseBuilt, "pxt-core.d.ts"), "utf8");
-    fileSystem["pxt_modules/base/pxt-helpers.ts"] = fs.readFileSync(path.join(baseBuilt, "pxt-helpers.ts"), "utf8");
-    fileSystem["pxt.json"] = fs.readFileSync(path.join(projDir, "pxt.json"), "utf8");
-    fileSystem["main.ts"] = fs.readFileSync(path.join(projDir, "main.ts"), "utf8");
-    const host = {
-        readFile: (pkg, fn) => {
-            const p = pkg.id === "this" ? fn : `pxt_modules/${pkg.id}/${fn}`;
-            return fileSystem[p] !== undefined ? fileSystem[p] : null;
-        },
-        writeFile: () => {},
-        getHexInfoAsync: async () => ({ hex: [] }),
-        cacheStoreAsync: async () => {},
-        cacheGetAsync: async () => null,
-        downloadPackageAsync: async () => {},
-        resolveVersionAsync: async () => "*"
-    };
-    const mainPkg = new pxt.MainPackage(host);
-    const opts = await mainPkg.getCompileOptionsAsync({ isNative: false, hasHex: false, switches: {} });
-    const res = pxtc.compile(opts);
-    if (!res.success || !res.outfiles[pxtc.BINARY_JS]) {
-        console.error(JSON.stringify(res.diagnostics, null, 2));
-        throw new Error(`Dry-run compile failed for ${projectName}`);
-    }
-    console.log(`[HIL]   OK: ${projectName}`);
-}
-
 async function buildProject(projectName, native) {
     const projDir = path.join(PROJECTS_DIR, projectName);
     if (!fs.existsSync(path.join(projDir, "pxt.json"))) {
@@ -200,6 +164,11 @@ async function buildProject(projectName, native) {
 }
 
 function flashBoard(port, projectName) {
+    const pxtarget = getPxTarget();
+    const compileCfg = (pxtarget.variants && pxtarget.variants.esp32c6 && pxtarget.variants.esp32c6.compile) || {};
+    const bootloaderOffset = "0x" + (compileCfg.espBootloaderOffset ?? 0).toString(16);
+    const appOffset = "0x" + (compileCfg.espFlashAppOffset ?? 0x10000).toString(16);
+
     const buildDir = path.join(PROJECTS_DIR, projectName, "built/dockerespidf/build");
     const bootloader = path.join(buildDir, "bootloader/bootloader.bin");
     const partTable = path.join(buildDir, "partition_table/partition-table.bin");
@@ -210,13 +179,13 @@ function flashBoard(port, projectName) {
     console.log(`[HIL] Flashing ${projectName} -> ${port}...`);
     execFileSync("python3", [
         "-m", "esptool",
-        "--chip", "esp32c6",
+        "--chip", compileCfg.espChip || "esp32c6",
         "--port", port,
         "--baud", "460800",
         "write_flash", "-z",
-        "0x0", bootloader,
+        bootloaderOffset, bootloader,
         "0x8000", partTable,
-        "0x10000", appBin
+        appOffset, appBin
     ], { stdio: "inherit" });
 }
 
