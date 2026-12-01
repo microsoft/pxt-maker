@@ -79,6 +79,7 @@ jobs:
       - name: Pre-compile XIAO ESP32-C6 and Pico 2 / Pico 2 W firmware templates
         working-directory: pxt-maker
         env:
+          CMAKE_POLICY_VERSION_MINIMUM: "3.5"
           PXT_FORCE_LOCAL: "1"
           PXT_SAVE_HEXCACHE: "1"
         run: |

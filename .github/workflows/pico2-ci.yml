@@ -82,6 +82,8 @@ jobs:
 
       - name: Run Pico 2 & Pico 2 W E2E Emulation + Native UF2 Tests
         working-directory: pxt-maker
+        env:
+          CMAKE_POLICY_VERSION_MINIMUM: "3.5"
         run: |
           node tests/e2e-pico2.js
           node tests/pico2-verify.js
