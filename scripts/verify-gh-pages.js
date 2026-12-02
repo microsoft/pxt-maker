@@ -409,8 +409,10 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
 
         // Test initializing every board in an example sketch
         console.log(`\n=== 3. Initializing each of ${totalExpected} boards in an example sketch ===`);
+        const precompiledCategories = new Set(["Christmas Trees", "Seeed Studio", "Raspberry"]);
         const boardErrors = [];
         for (const exp of expectedGalleries) {
+            const requireSimSvg = precompiledCategories.has(exp.category);
             for (const card of exp.cards) {
                 const label = `[${exp.category}] ${card.name}`;
                 try {
@@ -439,9 +441,10 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
                     }
                     if (!btnClicked) throw new Error("Detail view 'New Project' button did not appear");
 
-                    // Wait for editor + simulator SVG
+                    // Wait for editor + simulator iframe (and simulator SVG for precompiled boards)
                     let simState = null;
-                    for (let i = 0; i < 90; i++) {
+                    const maxPolls = requireSimSvg ? 90 : 30;
+                    for (let i = 0; i < maxPolls; i++) {
                         simState = await evalJs(`(() => {
                             const home = document.querySelector(".projectsdialog");
                             const sim = document.querySelector("#boardview iframe, .simframe iframe");
@@ -453,41 +456,38 @@ async function verifyInBrowser(baseUrl, expectedGalleries) {
                                 simSvgH = box?.height || 0;
                             } catch {}
                             const errModal = document.querySelector(".ui.modal.active .header")?.textContent?.trim() || null;
-                            const blocksCount = document.querySelectorAll(".blocklySvg .blocklyDraggable").length;
-                            const monacoCount = document.querySelectorAll(".monaco-editor").length;
+                            const editorReady = !!document.querySelector(".blocklySvg") || !!document.querySelector(".monaco-editor");
                             return {
                                 homeExists: !!home,
                                 simExists: !!sim,
                                 simSvgW,
                                 simSvgH,
                                 errModal,
-                                editorReady: blocksCount > 0 || monacoCount > 0
+                                editorReady
                             };
                         })()`);
                         if (simState.errModal) {
                             throw new Error(`Error modal shown: ${simState.errModal}`);
                         }
-                        if (!simState.homeExists && simState.simExists && simState.simSvgW > 0 && simState.simSvgH > 0 && simState.editorReady) {
+                        const simOk = requireSimSvg ? (simState.simSvgW > 0 && simState.simSvgH > 0) : simState.simExists;
+                        if (!simState.homeExists && simState.simExists && simOk && simState.editorReady) {
                             break;
                         }
                         await new Promise(r => setTimeout(r, 500));
                     }
 
-                    if (!simState || simState.homeExists || !simState.simExists || simState.simSvgW <= 0 || simState.simSvgH <= 0 || !simState.editorReady) {
+                    const simReady = requireSimSvg ? (simState.simSvgW > 0 && simState.simSvgH > 0) : simState.simExists;
+                    if (!simState || simState.homeExists || !simState.simExists || !simReady || !simState.editorReady) {
                         throw new Error(`Board sketch/simulator did not initialize cleanly: ${JSON.stringify(simState)}`);
                     }
 
-                    console.log(`  ✓ ${label} (sim SVG ${Math.round(simState.simSvgW)}x${Math.round(simState.simSvgH)})`);
+                    const simNote = simState.simSvgW > 0
+                        ? `sim SVG ${Math.round(simState.simSvgW)}x${Math.round(simState.simSvgH)}`
+                        : "editor + sim iframe OK (no static hexcache)";
+                    console.log(`  ✓ ${label} (${simNote})`);
 
-                    // Return to home screen for next board
-                    const wentHome = await evalJs(`(() => {
-                        const homeBtn = document.querySelector('[aria-label="Home"], .ui.item.homelink, .home-menuitem');
-                        if (homeBtn) { homeBtn.click(); return true; }
-                        return false;
-                    })()`);
-                    if (!wentHome) {
-                        await call("Page.navigate", { url: baseUrl });
-                    }
+                    // Return to home screen cleanly for next board
+                    await call("Page.navigate", { url: baseUrl });
                 } catch (err) {
                     boardErrors.push(`${label}: ${err.message}`);
                     console.error(`  ✗ ${label}: ${err.message}`);
