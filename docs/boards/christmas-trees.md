@@ -1,5 +1,7 @@
 # Christmas Trees
 
+## Supported boards
+
 ### ~ codecard
 
 * name: Christmas Tree RP2040

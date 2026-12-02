@@ -1,5 +1,7 @@
 # Seeed Studio
 
+## Supported boards
+
 ### ~ codecard
 
 * name: Seeed Studio XIAO ESP32-C6

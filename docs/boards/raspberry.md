@@ -1,5 +1,7 @@
 # Raspberry
 
+## Supported boards
+
 ### ~ codecard
 
 * name: Raspberry Pi Pico RP2040
