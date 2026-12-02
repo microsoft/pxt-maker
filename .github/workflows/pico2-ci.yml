@@ -1,0 +1,91 @@
+name: Pico 2 & Pico 2 W (RP2350) CI Emulation Tests
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+# Vendored CODAL (RP2350) declares cmake_minimum_required < 3.5, which CMake 4.x on
+# ubuntu-latest rejects. Opt in to the documented compatibility override.
+env:
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+
+jobs:
+  emulate-pico2:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout pxt-maker
+        uses: actions/checkout@v4
+        with:
+          path: pxt-maker
+
+      - name: Checkout chatelao/pxt
+        uses: actions/checkout@v4
+        with:
+          repository: chatelao/pxt
+          ref: master
+          path: pxt
+
+      - name: Checkout chatelao/pxt-common-packages
+        uses: actions/checkout@v4
+        with:
+          repository: chatelao/pxt-common-packages
+          ref: master
+          path: pxt-common-packages
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install ARM GCC toolchain for RP2350
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib cmake python-is-python3
+
+      - name: Install & build pxt
+        working-directory: pxt
+        run: |
+          npm install
+          npm run build
+
+      - name: Install & link pxt-maker dependencies
+        working-directory: pxt-maker
+        run: |
+          npm install --legacy-peer-deps
+          rm -rf node_modules/pxt-core node_modules/pxt-common-packages
+          ln -s ../../pxt node_modules/pxt-core
+          ln -s ../../pxt-common-packages node_modules/pxt-common-packages
+          mkdir -p ../pxt-common-packages/node_modules
+          ln -sfn ../../pxt ../pxt-common-packages/node_modules/pxt-core
+          ln -sfn ../../pxt/node_modules/typescript ../pxt-common-packages/node_modules/typescript
+
+      - name: Build pxt-maker simulator (pxsim)
+        working-directory: pxt-maker
+        run: |
+          mkdir -p built
+          node_modules/.bin/tsc -p node_modules/pxt-common-packages/sim
+          cp node_modules/pxt-common-packages/built/common-sim.js built/common-sim.js
+          cp node_modules/pxt-common-packages/built/common-sim.d.ts built/common-sim.d.ts
+          node_modules/.bin/tsc -p sim
+
+      - name: Prepare built/target.json for native RP2350 builds
+        working-directory: pxt-maker
+        run: |
+          node -e 'const fs=require("fs"); const t=JSON.parse(fs.readFileSync("pxtarget.json","utf8")); t.versions={target:"0.15.80",pxt:"13.3.3"}; t.bundledpkgs={}; fs.writeFileSync("built/target.json", JSON.stringify(t, null, 2));'
+
+      - name: Run Pico 2 & Pico 2 W E2E Emulation + Native UF2 Tests
+        working-directory: pxt-maker
+        env:
+          CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+        run: |
+          node tests/e2e-pico2.js
+          node tests/pico2-verify.js
+          node tests/xiao-rp2040-verify.js
+          node tests/e2e-xiao-rp2040-blink.js

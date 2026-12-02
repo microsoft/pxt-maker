@@ -13,10 +13,12 @@
         "libs/core---stm32",
         "libs/core---nrf52",
         "libs/core---rp2040",
+        "libs/core---rp2350",
         "libs/core---samd",
         "libs/core---samd51",
         "libs/core---esp32",
         "libs/core---esp32s2",
+        "libs/core---esp32c6",
         "libs/screen---st7735",
         "libs/pulse",
         "libs/infrared",
@@ -40,6 +42,7 @@
         "libs/servo",
         "libs/storage",
         "libs/serial",
+        "libs/serial---esp32",
         "libs/datalogger",
         "libs/lightsensor",
         "libs/thermometer",
@@ -59,6 +62,9 @@
         "libs/net",
         "libs/net-game",
         "libs/wifi---esp32",
+        "libs/bluetooth---esp32",
+        "libs/thread---esp32c6",
+        "libs/zigbee---esp32c6",
         "libs/mqtt",
         "libs/azureiot",
         "libs/settings",
@@ -100,11 +106,18 @@
         "libs/stitchkit",
         "libs/machachi",
         "libs/espressif-esp32-devkit-c",
+        "libs/seeed-xiao-esp32c6",
+        "libs/seeed-xiao-rp2040",
+        "libs/xmas-tree",
+        "libs/xmas-tree-pro",
         "libs/rpi-pico",
+        "libs/rpi-pico2",
+        "libs/rpi-pico2-w",
         "libs/jacdac-nrfbrain",
         "libs/jacdac-brain-f4",
         "libs/jacdac-brain-rp2040",
-        "libs/jacdac-iot-s2"
+        "libs/jacdac-iot-s2",
+        "libs/christmas-tree"
     ],
     "serial": {
         "useHF2": true,
@@ -356,6 +369,9 @@
             }
         },
         "esp32": {
+            "runtime": {
+                "numCores": 2
+            },
             "compile": {
                 "hasHex": true,
                 "useESP": true,
@@ -390,7 +406,36 @@
                 "serviceId": "espidf"
             }
         },
+        "esp32c6": {
+            "serial": {
+                "useHF2": false,
+                "useEditor": true,
+                "log": true
+            },
+            "compile": {
+                "hasHex": true,
+                "useESP": true,
+                "useUF2": false,
+                "flashCodeAlign": 256,
+                "webUSB": false,
+                "webSerial": true,
+                "espChip": "esp32c6",
+                "espBootloaderOffset": 0,
+                "espFlashAppOffset": 65536,
+                "nativeType": "vm",
+                "stackAlign": 2
+            },
+            "compileService": {
+                "buildEngine": "dockerespidf",
+                "dockerImage": "espressif/idf:v5.5.6",
+                "dockerArgs": [],
+                "serviceId": "espidfc6"
+            }
+        },
         "rp2040": {
+            "runtime": {
+                "numCores": 2
+            },
             "compile": {
                 "hasHex": true,
                 "openocdScript": "???",
@@ -408,6 +453,26 @@
                 "codalBinary": "PI-PICO",
                 "serviceId": "codal2pico",
                 "dockerImage": "pext/arm:gcc9"
+            }
+        },
+        "rp2350": {
+            "compile": {
+                "hasHex": true,
+                "openocdScript": "source [find interface/cmsis-dap.cfg]; source [find target/rp2350.cfg]",
+                "flashChecksumAddr": 0,
+                "flashEnd": 4194304,
+                "uf2Family": "0xe48bff59"
+            },
+            "compileService": {
+                "codalTarget": {
+                    "name": "codal-pi-pico2",
+                    "url": "https://github.com/chatelao/codal-pi-pico2",
+                    "branch": "v0.0.1",
+                    "type": "git"
+                },
+                "codalBinary": "PI-PICO2",
+                "serviceId": "codal2pico2",
+                "dockerImage": "pext/arm:gcc12"
             }
         }
     },
@@ -470,6 +535,7 @@
         ],
         "invertedMenu": false,
         "invertedToolbox": false,
+        "coloredToolbox": true,
         "invertedMonaco": false,
         "monacoToolbox": true,
         "highContrast": true,

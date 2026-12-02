@@ -80,7 +80,8 @@ namespace pxsim {
                             if (pinList.indexOf(id) < 0) {
                                 pinList.push(id)
                                 if ((DAL.PA02 <= id && id <= DAL.PA11) ||
-                                    (DAL.PB00 <= id && id <= DAL.PB09))
+                                    (DAL.PB00 <= id && id <= DAL.PB09) ||
+                                    (0 <= id && id <= 23))
                                     servos[sublbl] = id;
                             }
                             pinIds[lbl] = id;
@@ -171,12 +172,16 @@ namespace pxsim {
                 || this.edgeConnectorState.getPin(getConfig(DAL.CFG_PIN_DOTSTAR_DATA))
                 || this.edgeConnectorState.getPin(getConfig(DAL.CFG_PIN_NEOPIXEL));
 
-            if (!this.neopixelPin && (boardDefinition.visual as BoardImageDefinition)?.leds?.some(l => l.color == "neopixel"))
+            const visualDef = boardDefinition.visual as BoardImageDefinition;
+            if (!this.neopixelPin && visualDef && visualDef.leds && visualDef.leds.some(l => l.color == "neopixel"))
                 this.neopixelPin = this.edgeConnectorState.getPin(getConfig(DAL.CFG_PIN_LED_B))
 
             this.builtinParts["pixels"] = (pin: Pin) => { return this.neopixelState(!!this.neopixelPin && this.neopixelPin.id); };
             this.builtinVisuals["pixels"] = () => new visuals.NeoPixelView(parsePinString);
             this.builtinPartVisuals["pixels"] = (xy: visuals.Coord) => visuals.mkNeoPixelPart(xy);
+
+            this.builtinParts["christmastree"] = (pin: Pin) => { return this.neopixelState(pin ? pin.id : 0); };
+            this.builtinVisuals["christmastree"] = () => new visuals.ChristmasTreeView(parsePinString);
         }
 
         kill() {
@@ -190,7 +195,8 @@ namespace pxsim {
             const options = (msg.options || {}) as pxt.RuntimeOptions;
 
             const boardDef = msg.boardDefinition;
-            const cmpsList = msg.parts;
+            const onboard = (boardDef && boardDef.onboardComponents) || [];
+            const cmpsList = (msg.parts || []).filter(p => p !== "christmastree" || onboard.indexOf("christmastree") < 0);
             cmpsList.sort();
             const cmpDefs = msg.partDefinitions || {};
             const fnArgs = msg.fnArgs;
@@ -226,6 +232,9 @@ namespace pxsim {
         }
 
         getDefaultPitchPin() {
+            const jackPin = getConfig(DAL.CFG_PIN_JACK_SND);
+            if (jackPin != null)
+                return pxtcore.getPin(jackPin);
             // amp always on PA02, regardless which name is has
             return pxtcore.getPin(DAL.PA02);
         }

@@ -1,0 +1,33 @@
+{
+    "name": "seeed-xiao-rp2040",
+    "description": "Support for Seeed Studio XIAO RP2040",
+    "files": [
+        "README.md",
+        "device.d.ts",
+        "config.ts",
+        "init.ts",
+        "board.json",
+        "board.svg"
+    ],
+    "core": true,
+    "compileServiceVariant": "rp2040",
+    "dependencies": {
+        "core---rp2040": "file:../core---rp2040",
+        "pixel": "file:../pixel",
+        "light": "file:../light",
+        "christmas-tree": "file:../christmas-tree"
+    },
+    "public": true,
+    "weight": 1005,
+    "features": [
+        "uf2",
+        "pinled",
+        "pind0",
+        "pind1",
+        "pixel",
+        "light",
+        "i2c",
+        "spi",
+        "jacdac"
+    ]
+}

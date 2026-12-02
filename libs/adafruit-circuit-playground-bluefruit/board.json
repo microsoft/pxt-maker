@@ -1,5 +1,5 @@
 {
-  "driveDisplayName": "",
+  "driveDisplayName": "CPLAYBTBOOT",
   "visual": {
     "image": "pkg://board.svg",
     "useCrocClips": true,
@@ -53,7 +53,7 @@
         "x": 30.872421806669653,
         "y": 190.98294134989393,
         "labels": [
-          "A7_RX"
+          "A7_TX"
         ]
       },
       {
@@ -311,16 +311,18 @@
     "SLIDE": "BTN_SLIDE",
     "GND3": "GND3",
     "A4": "A4",
+    "SCL": "A4",
     "A5_SDA": "A5_SDA",
     "A5": "A5_SDA",
     "SDA": "A5_SDA",
     "3V3": "3V3",
     "A6_RX": "A6_RX",
     "A6": "A6_RX",
-    "RX": "A7_RX",
-    "A7_RX": "A7_RX",
-    "A7": "A7_RX",
-    "JACK_TX": "A7_RX",
+    "RX": "A6_RX",
+    "A7_TX": "A7_TX",
+    "A7": "A7_TX",
+    "TX": "A7_TX",
+    "JACK_TX": "A7_TX",
     "GND": "GND",
     "VOUT": "VOUT",
     "A0": "A0",
@@ -353,9 +355,9 @@
     "accelerometer",
     "neopixel",
     "pixels",
+    "speaker",
     "headphone",
-    "switch",
-    "ir"
+    "switch"
   ],
   "marginWhenBreadboarding": [
     0,

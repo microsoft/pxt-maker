@@ -1,10 +1,28 @@
 # Boards
 
-This editor supports various maker boards, based on SAMD21, SAMD51, NRF52.
+This editor supports maker boards from Christmas Trees, Seeed Studio, Raspberry Pi, and Adafruit.
 
 ## Current
 
 ### ~ codecard
+
+* name: Christmas Trees
+* url: /boards/christmas-trees
+* imageUrl: /static/libs/xmas-tree-pro.svg
+
+---
+
+* name: Seeed Studio
+* url: /boards/seeed-studio
+* imageUrl: /static/libs/seeed-xiao-esp32c6.svg
+
+---
+
+* name: Raspberry
+* url: /boards/raspberry
+* imageUrl: /static/libs/rpi-pico2.jpg
+
+---
 
 * name: Adafruit
 * url: /boards/adafruit
@@ -12,47 +30,17 @@ This editor supports various maker boards, based on SAMD21, SAMD51, NRF52.
 
 ---
 
-* name: Arduino
-* url: /boards/arduino
-* imageUrl: /static/libs/arduino-mkr1300.jpg
-
----
-
-* name: Sparkfun
+* name: SparkFun
 * url: /boards/sparkfun
 * imageUrl: /static/libs/sparkfun-samd21-dev-breakout.jpg
-
----
-
-* name: Jacdac
-* url: /boards/jacdac
-* imageUrl: /static/libs/jacdac-iot-s2.jpg
-
----
-
-* name: XinaBox
-* url: /boards/xinabox
-* imageUrl: /static/libs/xinabox-cc03.jpg
-
----
-
-* name: Misc
-* url: /boards/misc
-* imageUrl: /static/libs/redbear-ble-nano.jpg
-
----
-
-* name: Add your board
-* url: /boards/add-a-new-board
-* imageUrl: /static/libs/bead-servo.jpg
 
 ### ~
 
 
 ## See Also
 
+[Christmas Trees](/boards/christmas-trees),
+[Seeed Studio](/boards/seeed-studio),
+[Raspberry](/boards/raspberry),
 [Adafruit](/boards/adafruit),
-[Sparkfun](/boards/sparkfun),
-[Arduino](/boards/arduino),
-[Misc](/boards/misc),
-[Add a new board](/boards/add-a-new-board)
+[SparkFun](/boards/sparkfun)

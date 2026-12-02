@@ -24,6 +24,9 @@
     "compileServiceVariant": "nrf52840",
     "core": true,
     "public": true,
+    "dalDTS": {
+        "corePackage": "../core---nrf52"
+    },
     "features": [
         "uf2",
         "i2c",
@@ -35,7 +38,6 @@
         "microphone",
         "jacdac",
         "light",
-        "storage",
         "music",
         "accelerometer"
     ]
