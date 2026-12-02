@@ -232,6 +232,9 @@ namespace pxsim {
         }
 
         getDefaultPitchPin() {
+            const jackPin = getConfig(DAL.CFG_PIN_JACK_SND);
+            if (jackPin != null)
+                return pxtcore.getPin(jackPin);
             // amp always on PA02, regardless which name is has
             return pxtcore.getPin(DAL.PA02);
         }
