@@ -104,6 +104,10 @@ jobs:
             --no-appcache
           touch built/packaged/pxt-maker/.nojekyll
 
+      - name: Verify galleries, board rendering, and example sketch initialization
+        working-directory: pxt-maker
+        run: node scripts/verify-gh-pages.js
+
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
