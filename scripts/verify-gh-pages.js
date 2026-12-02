@@ -250,9 +250,9 @@ function findChromeBinary() {
     throw new Error("No Chrome/Chromium binary found in PATH");
 }
 
-async function connectCdp(port) {
+async function connectCdp(port, getChromeOutput) {
     let wsUrl;
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 120; i++) {
         await new Promise(r => setTimeout(r, 250));
         try {
             const res = await fetch(`http://127.0.0.1:${port}/json`);
@@ -264,7 +264,10 @@ async function connectCdp(port) {
             }
         } catch {}
     }
-    if (!wsUrl) throw new Error("Timed out waiting for Chrome CDP endpoint");
+    if (!wsUrl) {
+        const out = getChromeOutput ? getChromeOutput() : "";
+        throw new Error(`Timed out waiting for Chrome CDP endpoint on port ${port}${out ? "\nChrome output:\n" + out : ""}`);
+    }
 
     const ws = new WebSocket(wsUrl);
     await new Promise((resolve, reject) => {
@@ -318,22 +321,29 @@ async function waitForHomeCards(evalJs, expectedTotal) {
 async function verifyInBrowser(baseUrl, expectedGalleries) {
     console.log(`\n=== 2. Verifying live UI & board initialization at ${baseUrl} ===`);
     const chromeBin = findChromeBinary();
+    console.log(`  Using browser: ${chromeBin}`);
     const cdpPort = 9222 + Math.floor(Math.random() * 500);
     const userDataDir = fs.mkdtempSync("/tmp/pxt-verify-chrome-");
 
+    let chromeLog = "";
     const chrome = spawn(chromeBin, [
-        "--headless",
+        "--headless=new",
         "--no-sandbox",
+        "--disable-setuid-sandbox",
         "--disable-gpu",
         "--disable-dev-shm-usage",
+        "--no-first-run",
+        "--no-default-browser-check",
         `--user-data-dir=${userDataDir}`,
         `--remote-debugging-port=${cdpPort}`,
         "--window-size=1280,1800",
         baseUrl,
-    ], { stdio: "ignore" });
+    ], { stdio: ["ignore", "pipe", "pipe"] });
+    chrome.stdout.on("data", d => { chromeLog += d.toString(); });
+    chrome.stderr.on("data", d => { chromeLog += d.toString(); });
 
     try {
-        const { ws, call, evalJs } = await connectCdp(cdpPort);
+        const { ws, call, evalJs } = await connectCdp(cdpPort, () => chromeLog.slice(-2000));
         await call("Runtime.enable");
 
         const pageExceptions = [];
