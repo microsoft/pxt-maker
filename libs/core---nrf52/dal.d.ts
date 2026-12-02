@@ -959,7 +959,7 @@ declare const enum DAL {
     SW_SQUARE_CYCLE_32 = 17,
     SW_SQUARE_CYCLE_64 = 18,
     CODAL = 1,
-    MAX_SOUNDS = 5,
+    MAX_SOUNDS = 8,
     Waiting = 0,
     Playing = 1,
     Done = 2,
